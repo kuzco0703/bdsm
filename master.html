@@ -54,7 +54,7 @@ body {
 }
 .container {
   flex: 1;
-  padding: 16px 16px 100px;
+  padding: 16px 16px 160px;
   max-width: 800px;
   margin: 0 auto;
   width: 100%;
@@ -178,6 +178,13 @@ button.ctrl:disabled { background: #333; color: #666; cursor: not-allowed; }
   </div>
 </div>
 
+
+
+<div id="action-buttons" style="position:fixed; bottom:100px; left:0; right:0; display:flex; gap:10px; justify-content:center; padding:0 16px; z-index:9;">
+  <button onclick="openTimerModal()" style="flex:1; max-width:160px; background:#27ae60; color:white; border:none; padding:10px 8px; border-radius:8px; font-size:0.9em; font-weight:600; cursor:pointer;">計時</button>
+  <button onclick="openPunishWheel()" style="flex:1; max-width:160px; background:#8e44ad; color:white; border:none; padding:10px 8px; border-radius:8px; font-size:0.9em; font-weight:600; cursor:pointer;">懲罰輪盤</button>
+</div>
+
 <div class="controls">
   <button class="ctrl" id="prev" onclick="prevStep()">← 上一步</button>
   <button class="ctrl" id="next" onclick="nextStep()">下一步 →</button>
@@ -196,6 +203,18 @@ const steps = [
     "master": "從現在起記住：在主人面前，奴隸不配穿衣服。除非我允許，否則保持全裸。你是我的物品，我可以任意碰觸玩弄你的身體。",
     "slave": "報告主人，奴隸明白，不配穿衣服，身體是主人的物品，供主人任意玩弄。",
     "note": "開場就強調所有權與全裸。"
+  },
+  {
+    "stage": "00–08 開場身體檢查",
+    "master": "現在說明標準動作：雙腳跪下、翹高屁股、雙手掰開展現屁眼，表示毫無保留。之後我隨時可下令。",
+    "slave": "報告主人，奴隸明白標準動作。",
+    "note": "一開始就清楚說明標準動作。若要打屁股，先命令奴隸把手拿開再打，打完可要求重新掰開。"
+  },
+  {
+    "stage": "00–08 開場身體檢查",
+    "master": "第二步結束。現在立刻全身脫光，完成標準動作。",
+    "slave": "（10秒內脫光並完成標準動作）報告主人，奴隸已全裸並完成標準動作。",
+    "note": "口頭可說10秒，但實際由主人判斷。奴隸不需要知道標準，主人說失敗就失敗，罰後重做。"
   },
   {
     "stage": "00–08 開場身體檢查",
@@ -220,18 +239,6 @@ const steps = [
     "master": "雙膝跪好。從現在起沒有拒絕的權利。",
     "slave": "（調整姿勢）",
     "note": "姿勢不合格打屁股。"
-  },
-  {
-    "stage": "標準動作",
-    "master": "標準動作。",
-    "slave": "（立即雙腳跪下，翹高屁股，雙手掰開展現屁眼）報告主人，奴隸毫無保留地展現，請主人使用。",
-    "note": "主人可隨時下達「標準動作」。奴隸必須立刻：雙膝跪下、屁股高翹、雙手用力掰開屁眼。動作慢或不夠開就罰後重做。表達完全遵從、毫無保留。 完成後主人會拍打左右屁股各五下，代表準備好了。"
-  },
-  {
-    "stage": "標準動作",
-    "master": "（標準動作完成後）拍打左臀五下、右臀五下。這代表我準備好了。",
-    "slave": "謝謝主人拍打，奴隸知道主人準備好了。",
-    "note": "左右各五下作為開始信號。奴隸要數或謝謝。"
   },
   {
     "stage": "玩法：雙手抱腳",
@@ -274,12 +281,6 @@ const steps = [
     "master": "用你的嘴自己說三次：『我的屁眼和陰莖正在毫無保留地獻給主人』。",
     "slave": "我的屁眼和陰莖正在毫無保留地獻給主人。（重複三次）",
     "note": "強制重複羞辱句。說錯或聲音太小就打暴露處後重說。"
-  },
-  {
-    "stage": "標準動作",
-    "master": "維持標準動作。我要看清楚。",
-    "slave": "報告主人，奴隸維持掰開，毫無保留。",
-    "note": "可要求維持一段時間。中途縮手或屁股塌下就打屁股後重來。 完成後主人會拍打左右屁股各五下，代表準備好了。"
   },
   {
     "stage": "08–25 認主",
@@ -372,94 +373,76 @@ const steps = [
     "note": "太順就重說再打屁股。"
   },
   {
-    "stage": "25–40 蒙眼",
-    "master": "背對跪下。我說手才准背手。",
-    "slave": "（等指令）",
-    "note": "自己先動打巴掌。"
+    "stage": "25–40 蒙眼隨機虐待",
+    "master": "反綁＋蒙眼。從現在起，你不知道下一擊會落在哪裡，力道也會加強。",
+    "slave": "報告主人，奴隸恐懼，不知道下一處會被怎麼虐待。",
+    "note": "明確製造不確定感。力道可明顯加重，但部位完全隨機。"
   },
   {
-    "stage": "25–40 蒙眼",
-    "master": "反綁＋蒙眼。只能自稱奴隸的。",
-    "slave": "報告主人，奴隸明白。",
-    "note": "聲音太小重說。"
+    "stage": "25–40 蒙眼隨機虐待",
+    "master": "（沉默數秒後突然重打左臀）",
+    "slave": "謝謝主人！",
+    "note": "利用沉默製造恐懼。重打後可立刻改打其他地方。"
   },
   {
-    "stage": "25–40 蒙眼",
-    "master": "筆桿觸乳頭。報。",
-    "slave": "報告主人，正在檢查奴隸的胸口。",
-    "note": "太慢打巴掌。"
+    "stage": "25–40 蒙眼隨機虐待",
+    "master": "（突然抓住陰莖用力捏，再鬆開改打睪丸）",
+    "slave": "謝謝主人管教！",
+    "note": "部位快速且無預警切換。力道可強。"
   },
   {
-    "stage": "25–40 蒙眼",
-    "master": "快速連碰。喊換！",
-    "slave": "（跟上）",
-    "note": "沒跟上打屁股。"
+    "stage": "25–40 蒙眼隨機虐待",
+    "master": "（輕摸乳頭讓其放鬆，隨即重重一抽）",
+    "slave": "啊……謝謝主人。",
+    "note": "先輕後重，破壞預期。"
   },
   {
-    "stage": "25–40 蒙眼",
-    "master": "這是什麼？限兩秒。",
-    "slave": "報告主人，是奴隸骯髒下賤的陰莖。",
-    "note": "不合格打陰莖。"
+    "stage": "25–40 蒙眼隨機虐待",
+    "master": "（手指突然戳向後庭口，再改打屁股）",
+    "slave": "報告主人，奴隸不知道下一處。",
+    "note": "假動作與真實打擊交替，加強恐懼。"
   },
   {
-    "stage": "25–40 蒙眼",
-    "master": "現在硬了嗎？自己說為什麼。",
-    "slave": "報告主人，硬了，是不知羞恥的反應。",
-    "note": "要更下賤。"
+    "stage": "25–40 蒙眼隨機虐待",
+    "master": "現在全身都在抖了嗎？說，你怕不知道下一擊在哪。",
+    "slave": "報告主人，奴隸很怕，完全無法預期下一處會被虐待。",
+    "note": "逼奴隸承認恐懼與不確定感。"
   },
   {
-    "stage": "25–40 蒙眼",
-    "master": "寫字在大腿內側。念出來。",
-    "slave": "報告主人，主人的玩具。",
-    "note": "不夠大聲重念。"
-  },
-  {
-    "stage": "25–40 蒙眼",
-    "master": "握住陰莖拉。突然鬆手要停。",
-    "slave": "謝謝主人使用奴隸的陰莖。",
-    "note": "移動就打陰莖。"
-  },
-  {
-    "stage": "25–40 蒙眼",
-    "master": "刺激到邊緣。求。格式先說不配。",
-    "slave": "奴隸不配有任何反應。求主人允許。",
-    "note": "不夠卑微打陰囊。"
-  },
-  {
-    "stage": "25–40 蒙眼",
-    "master": "故意弄掉肛塞。抽插處罰。",
-    "slave": "報告主人，第1次……",
-    "note": "骰子×5。"
-  },
-  {
-    "stage": "40–70 上鎖踩屌",
-    "master": "躺下。包皮拉好。上貞操鎖。",
-    "slave": "謝謝主人鎖住奴隸。",
-    "note": "不合格打陰莖。"
-  },
-  {
-    "stage": "40–70 上鎖踩屌",
-    "master": "仰臥。我要踩你的屌。",
+    "stage": "40–70 先踩後鎖",
+    "master": "躺下，包皮拉開。我要先踩你的屌。",
     "slave": "請主人踩奴隸下賤的陰莖。",
-    "note": "不夠下賤重說。"
+    "note": "未上鎖狀態。可腳掌碾、腳趾夾。"
   },
   {
-    "stage": "40–70 上鎖踩屌",
-    "master": "腳掌碾動。感覺如何？",
-    "slave": "報告主人，被踩著，現在是硬的。",
-    "note": "詳細報告。"
+    "stage": "40–70 先踩後鎖",
+    "master": "腳掌壓著碾動。感覺如何？",
+    "slave": "報告主人，被踩著，現在是硬的／軟的。",
+    "note": "詳細報告。可忽重忽輕。"
   },
   {
-    "stage": "40–70 上鎖踩屌",
-    "master": "腳趾夾弄。還能硬嗎？",
+    "stage": "40–70 先踩後鎖",
+    "master": "腳趾夾弄龜頭。還能硬嗎？",
     "slave": "報告主人，還硬著，謝謝主人踩。",
-    "note": "聲音太小再謝。"
+    "note": "持續玩弄。"
   },
   {
-    "stage": "40–70 上鎖踩屌",
-    "master": "突然用力壓一下。",
-    "slave": "謝謝主人教訓……請主人繼續踩。",
-    "note": "忽重忽輕測試。"
+    "stage": "40–70 先踩後鎖",
+    "master": "突然用力踩一下。",
+    "slave": "謝謝主人教訓，請主人繼續踩或決定。",
+    "note": "測試極限。"
+  },
+  {
+    "stage": "40–70 先踩後鎖",
+    "master": "踩完了。這根東西沒用。現在上鎖。",
+    "slave": "謝謝主人認為奴隸的屌沒用，請主人鎖住。",
+    "note": "踩完後判定沒用，才上貞操鎖。"
+  },
+  {
+    "stage": "40–70 先踩後鎖",
+    "master": "鎖好。從現在起這根被鎖住的東西更沒用了。",
+    "slave": "報告主人，奴隸的陰莖已被鎖住，完全沒用。",
+    "note": "上鎖後可繼續踩鎖或陰囊。"
   },
   {
     "stage": "室外調教",
@@ -514,6 +497,24 @@ const steps = [
     "master": "若肛塞掉了，找隱蔽處處罰。",
     "slave": "（接受抽插）",
     "note": "點數×5。"
+  },
+  {
+    "stage": "開鎖環節",
+    "master": "過來。我要開鎖了。",
+    "slave": "謝謝主人開鎖。",
+    "note": "可在口交或後庭前進行。"
+  },
+  {
+    "stage": "開鎖環節",
+    "master": "鎖開了。自己把陰莖拉出來給我看。",
+    "slave": "報告主人，鎖已開，陰莖已露出。",
+    "note": "開鎖後檢查狀態。"
+  },
+  {
+    "stage": "開鎖環節",
+    "master": "開鎖後是硬的還是軟的？自己說。",
+    "slave": "報告主人，現在是……",
+    "note": "根據狀態決定後續羞辱或使用。"
   },
   {
     "stage": "70–95 混合體罰",
@@ -912,6 +913,507 @@ document.addEventListener("keydown", (e) => {
 });
 
 render();
+
+const abuseMethods = ["重打", "用力捏", "拉扯", "拍打", "輕抽後重打", "手指戳", "掌摑", "用皮帶抽", "用熱熔膠條打", "突然抓握"];
+const abuseParts = ["左臀", "右臀", "陰莖", "龜頭", "睪丸", "左乳頭", "右乳頭", "大腿內側", "後庭口", "臉頰", "陰囊"];
+
+
+function playBeep(freq, duration, type) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + duration);
+  } catch(e) {}
+}
+
+let timerInterval = null;
+let timerRemaining = 0;
+
+function startTimer() {
+  stopTimer();
+  const input = document.getElementById("timer-input");
+  timerRemaining = parseInt(input.value) || 10;
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timerRemaining--;
+    updateTimerDisplay();
+    if (timerRemaining === 3 || timerRemaining === 2 || timerRemaining === 1) {
+      playBeep(880, 0.15, "square"); // warning beep
+    }
+    if (timerRemaining <= 0) {
+      stopTimer();
+      document.getElementById("timer-display").textContent = "時間到";
+      document.getElementById("timer-display").style.color = "#e74c3c";
+      playBeep(180, 0.8, "square"); // failure-style time-up sound
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById("timer-display");
+  el.textContent = timerRemaining + "s";
+  el.style.color = timerRemaining <= 3 ? "#e74c3c" : "#f1c40f";
+}
+
+
+// Punishment wheel with weighted areas
+const punishItems = [];
+function buildPunishItems() {
+  punishItems.length = 0;
+  const add = (label, weight) => punishItems.push({label, weight});
+  // Higher count = smaller area (inverse weight)
+  // Spank 5-30 (weight = 35-n so 5 has largest, 30 has smallest)
+  [5,10,15,20,25,30].forEach(n => add("打屁股 " + n + " 下", 35 - n));
+  // Anal thrust 5-30
+  [5,10,15,20,25,30].forEach(n => add("抽插後庭 " + n + " 下", 35 - n));
+  // Penis 5-20
+  [5,10,15,20].forEach(n => add("打陰莖 " + n + " 下", 25 - n));
+  // Balls 5-10
+  [5,10].forEach(n => add("打睪丸 " + n + " 下", 15 - n));
+  // Slap face 5-10 (higher count = smaller area)
+  [5,10].forEach(n => add("打巴掌 " + n + " 下", 15 - n));
+  // Nipple same area as 5-count (use weight of spank-5 = 30)
+  add("捏乳頭", 30);
+  // Two escapes ~2% each. Approximate after inversion.
+  add("逃過一劫", 4);
+  add("逃過一劫", 4);
+}
+buildPunishItems();
+
+function openTimerModal() {
+  document.getElementById("timer-modal").style.display = "flex";
+}
+function closeTimerModal() {
+  document.getElementById("timer-modal").style.display = "none";
+}
+function updateSpeedLabel() {
+  const v = document.getElementById("speedSlider")?.value || 20;
+  const el = document.getElementById("speedLabel");
+  if (el) el.textContent = v;
+}
+function restartSpin() {
+  if (idleSpinId) cancelAnimationFrame(idleSpinId);
+  slotSpinning = false;
+  slotItems = buildSlotItems();
+  slotOffset = 0;
+  const btn = document.getElementById("spinBtn");
+  if (btn) { btn.disabled = false; btn.style.background = "#8e44ad"; btn.textContent = "決定處罰"; }
+  startIdleSpin();
+}
+function openPunishWheel() {
+  document.getElementById("punish-modal").style.display = "flex";
+  document.getElementById("punish-wheel-result").textContent = "";
+}
+function closePunishWheel() {
+  document.getElementById("punish-modal").style.display = "none";
+}
+function spinPunish() {
+  const total = punishItems.reduce((s, i) => s + i.weight, 0);
+  let r = Math.random() * total;
+  let chosen = punishItems[0];
+  for (const item of punishItems) {
+    if (r < item.weight) { chosen = item; break; }
+    r -= item.weight;
+  }
+  const el = document.getElementById("punish-wheel-result");
+  el.textContent = chosen.label;
+  el.style.color = chosen.label.includes("逃過") ? "#2ecc71" : "#f1c40f";
+  // Also update the small result outside if wanted
+  const outer = document.getElementById("punish-result");
+  if (outer) outer.textContent = "→ " + chosen.label;
+}
+
 </script>
+
+<script>
+function instantAction() {
+  alert("即時指令（可再擴充）");
+}
+function updateSpeedLabel() {
+  const v = document.getElementById("speedSlider")?.value || 20;
+  const el = document.getElementById("speedLabel");
+  if (el) el.textContent = v;
+}
+function restartSpin() {
+  if (idleSpinId) cancelAnimationFrame(idleSpinId);
+  slotSpinning = false;
+  slotItems = buildSlotItems();
+  slotOffset = 0;
+  const btn = document.getElementById("spinBtn");
+  if (btn) { btn.disabled = false; btn.style.background = "#8e44ad"; btn.textContent = "決定處罰"; }
+  startIdleSpin();
+}
+function openPunishWheel() {
+  const m = document.getElementById("punish-modal");
+  if (m) m.style.display = "flex";
+}
+function closePunishWheel() {
+  const m = document.getElementById("punish-modal");
+  if (m) m.style.display = "none";
+}
+</script>
+
+
+<div id="timer-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:200; align-items:center; justify-content:center; padding:20px;">
+  <div style="background:#161616; border-radius:16px; padding:24px; max-width:360px; width:100%; border:1px solid #444;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <div style="font-size:1.15em; font-weight:bold; color:#27ae60;">倒數計時</div>
+      <button onclick="closeTimerModal()" style="background:transparent; border:none; color:#aaa; font-size:1.5em; cursor:pointer;">×</button>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center; margin-bottom:12px; flex-wrap:wrap;">
+      <input type="number" id="timer-input" value="10" min="1" max="300" style="width:70px; padding:8px; border-radius:6px; border:1px solid #444; background:#111; color:#fff;">
+      <span style="color:#aaa;">秒</span>
+      <button onclick="startTimer()" style="background:#27ae60; color:white; border:none; padding:8px 14px; border-radius:6px; cursor:pointer;">開始</button>
+      <button onclick="stopTimer()" style="background:#555; color:white; border:none; padding:8px 14px; border-radius:6px; cursor:pointer;">停止</button>
+    </div>
+    <div id="timer-display" style="text-align:center; font-size:2em; font-weight:bold; color:#f1c40f; min-height:1.5em;">--</div>
+  </div>
+</div>
+<script>
+
+function playBeep(freq, duration, type) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + duration);
+  } catch(e) {}
+}
+
+let timerInterval = null;
+let timerRemaining = 0;
+function openTimerModal() {
+  document.getElementById("timer-modal").style.display = "flex";
+}
+function closeTimerModal() {
+  document.getElementById("timer-modal").style.display = "none";
+}
+function startTimer() {
+  stopTimer();
+  timerRemaining = parseInt(document.getElementById("timer-input").value) || 10;
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timerRemaining--;
+    updateTimerDisplay();
+    if (timerRemaining === 3 || timerRemaining === 2 || timerRemaining === 1) {
+      playBeep(880, 0.15, "square"); // warning beep
+    }
+    if (timerRemaining <= 0) {
+      stopTimer();
+      document.getElementById("timer-display").textContent = "時間到";
+      document.getElementById("timer-display").style.color = "#e74c3c";
+      playBeep(180, 0.8, "square"); // failure-style time-up sound
+    }
+  }, 1000);
+}
+function stopTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+}
+function updateTimerDisplay() {
+  const el = document.getElementById("timer-display");
+  el.textContent = timerRemaining + "s";
+  el.style.color = timerRemaining <= 3 ? "#e74c3c" : "#f1c40f";
+}
+</script>
+
+
+<div id="punish-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:200; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#111; border-radius:16px; padding:20px; max-width:420px; width:100%; border:1px solid #444; text-align:center;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div style="font-size:1.15em; font-weight:bold; color:#8e44ad;">懲罰輪盤</div>
+      <button onclick="closePunishWheel()" style="background:transparent; border:none; color:#aaa; font-size:1.5em; cursor:pointer;">×</button>
+    </div>
+    <div style="position:relative; width:100%; height:200px; overflow:hidden; border-radius:12px; background:#222; margin:12px 0;">
+      <canvas id="slotCanvas" width="280" height="600" style="width:100%; height:600px;"></canvas>
+      <div style="position:absolute; left:4px; top:50%; transform:translateY(-50%); z-index:2; width:0; height:0; border-top:10px solid transparent; border-bottom:10px solid transparent; border-left:14px solid #8b0000;"></div>
+      <div style="position:absolute; right:4px; top:50%; transform:translateY(-50%); z-index:2; width:0; height:0; border-top:10px solid transparent; border-bottom:10px solid transparent; border-right:14px solid #8b0000;"></div>
+    </div>
+    <div style="margin:12px 0;">
+      <div style="display:flex; gap:8px; justify-content:center; align-items:center; margin-bottom:10px; flex-wrap:wrap;">
+      <span style="color:#aaa; font-size:0.9em;">速度</span>
+      <input type="range" id="speedSlider" min="5" max="40" value="20" style="width:120px;" oninput="updateSpeedLabel()">
+      <span id="speedLabel" style="color:#f1c40f; min-width:30px;">20</span>
+    </div>
+    <div style="display:flex; gap:10px; justify-content:center;">
+      <button onclick="decidePunishment()" id="spinBtn" style="background:#8e44ad; color:white; border:none; padding:12px 24px; border-radius:10px; font-size:1.05em; cursor:pointer;">決定處罰</button>
+      <button onclick="restartSpin()" style="background:#2980b9; color:white; border:none; padding:12px 24px; border-radius:10px; font-size:1.05em; cursor:pointer;">重新轉動</button>
+    </div>
+    </div>
+    <div id="punish-wheel-result" style="display:none;"></div>
+  </div>
+</div>
+
+
+
+
+<script>
+let slotItems = [];
+function buildSlotItems() {
+  const items = [];
+  const add = (label, weight) => items.push({label, weight});
+  [5,10,15,20,25,30].forEach(n => add("打屁股 "+n+"下", 35-n));
+  [5,10,15,20,25,30].forEach(n => add("抽插後庭 "+n+"下", 35-n));
+  [5,10,15,20].forEach(n => add("打陰莖 "+n+"下", 25-n));
+  [5,10].forEach(n => add("打睪丸 "+n+"下", 15-n));
+  [5,10].forEach(n => add("打巴掌 "+n+"下", 15-n));
+  add("捏乳頭", 30);
+  add("逃過一劫", 4);
+  add("逃過一劫", 4);
+  // Reliable constrained arrangement
+  function getType(label) {
+    if (label.includes("打屁股")) return "屁股";
+    if (label.includes("抽插後庭")) return "後庭";
+    if (label.includes("打陰莖")) return "陰莖";
+    if (label.includes("打睪丸")) return "睪丸";
+    if (label.includes("打巴掌")) return "巴掌";
+    if (label.includes("捏乳頭")) return "乳頭";
+    if (label.includes("逃過")) return "逃過";
+    return "other";
+  }
+  function getCount(label) {
+    const m = label.match(/\d+/);
+    return m ? m[0] : "x";
+  }
+  // Place items with constraints, retrying as needed
+  let success = false;
+  for (let attempt = 0; attempt < 500 && !success; attempt++) {
+    const pool = items.slice();
+    // shuffle pool
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const result = [];
+    let ok = true;
+    while (pool.length && ok) {
+      let placed = false;
+      for (let k = 0; k < pool.length; k++) {
+        const candidate = pool[k];
+        const prev = result.length ? result[result.length - 1] : null;
+        const first = result.length ? result[0] : null;
+        const conflictPrev = prev && (getType(prev.label) === getType(candidate.label) || (getCount(prev.label) === getCount(candidate.label) && getCount(prev.label) !== "x"));
+        const conflictFirst = (pool.length === 1 && first && (getType(first.label) === getType(candidate.label) || (getCount(first.label) === getCount(candidate.label) && getCount(first.label) !== "x")));
+        if (!conflictPrev && !conflictFirst) {
+          result.push(pool.splice(k, 1)[0]);
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) ok = false;
+    }
+    if (ok && result.length === items.length) {
+      items.length = 0;
+      result.forEach(x => items.push(x));
+      success = true;
+    }
+  }
+  function getColor(label) {
+    const n = parseInt(label.match(/\d+/)?.[0] || "5");
+    if (label.includes("打屁股")) return {5:"#ffcccc",10:"#ff9999",15:"#ff6666",20:"#ff3333",25:"#cc0000",30:"#990000"}[n] || "#e74c3c";
+    if (label.includes("抽插後庭")) return {5:"#cce5ff",10:"#99ccff",15:"#66b2ff",20:"#3399ff",25:"#0073e6",30:"#004d99"}[n] || "#3498db";
+    if (label.includes("打陰莖")) return {5:"#ffe0b3",10:"#ffcc80",15:"#ffb84d",20:"#ff9900"}[n] || "#e67e22";
+    if (label.includes("打睪丸")) return {5:"#e6ccff",10:"#cc99ff"}[n] || "#9b59b6";
+    if (label.includes("打巴掌")) return {5:"#d5f5e3",10:"#82e0aa"}[n] || "#27ae60";
+    if (label.includes("捏乳頭")) return "#e91e63";
+    if (label.includes("逃過")) return "#2ecc71";
+    return "#95a5a6";
+  }
+  items.forEach(item => item.color = getColor(item.label));
+  return items;
+}
+
+let slotOffset = 0;
+let slotSpinning = false;
+
+function drawSlot() {
+  const canvas = document.getElementById("slotCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  const total = slotItems.reduce((s, i) => s + i.weight, 0);
+  const scale = 4;
+  const unit = (h * scale) / total;
+  let y = -slotOffset % (total * unit);
+  for (let rep = 0; rep < scale + 2; rep++) {
+    slotItems.forEach(item => {
+      const segH = item.weight * unit;
+      if (y + segH > 0 && y < h) {
+        ctx.fillStyle = item.color;
+        ctx.fillRect(0, y, w, segH);
+        ctx.strokeStyle = "#111";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(0, y, w, segH);
+        ctx.fillStyle = "#000";
+        ctx.font = "bold 16px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(item.label, w/2, y + segH/2 + 6);
+      }
+      y += segH;
+    });
+  }
+}
+
+
+function getStoppedItem() {
+  if (!slotItems.length) return null;
+  const canvas = document.getElementById("slotCanvas");
+  if (!canvas) return null;
+  const total = slotItems.reduce((s, i) => s + i.weight, 0);
+  const unit = (canvas.height * 4) / total;
+  const stripLen = total * unit;
+  // Center line is at canvas.height / 2 in the visible area
+  // Visible canvas is scaled; we use the logical height
+  const centerY = canvas.height / 2;
+  let pos = (slotOffset + centerY) % stripLen;
+  if (pos < 0) pos += stripLen;
+  let acc = 0;
+  for (const item of slotItems) {
+    const segH = item.weight * unit;
+    if (pos < acc + segH) return item;
+    acc += segH;
+  }
+  return slotItems[0];
+}
+
+function decidePunishment() {
+  if (slotSpinning) return;
+  const btn = document.getElementById("spinBtn");
+  if (btn) {
+    btn.disabled = true;
+    btn.style.background = "#5e3370";
+    btn.textContent = "決定中…";
+  }
+  // Immediately stop idle spin
+  if (idleSpinId) { cancelAnimationFrame(idleSpinId); idleSpinId = null; }
+  slotSpinning = true;
+
+  // Speed: (avg of hour, min, sec + random 2-digit / 10) rounds
+  const now = new Date();
+  const avg = (now.getHours() + now.getMinutes() + now.getSeconds()) / 3;
+  const rand2 = Math.floor(Math.random() * 90) + 10; // 10-99
+  const rounds = avg + rand2 / 10;
+
+  // Delay before stop: 3-digit random / 1000 seconds
+  const delayMs = 0; // immediate stop
+
+  const total = slotItems.reduce((s, i) => s + i.weight, 0);
+  const canvas = document.getElementById("slotCanvas");
+  const unit = (canvas.height * 4) / total;
+
+  // Choose target
+  let r = Math.random() * total;
+  let chosenIdx = 0, acc = 0;
+  for (let i = 0; i < slotItems.length; i++) {
+    acc += slotItems[i].weight;
+    if (r < acc) { chosenIdx = i; break; }
+  }
+  let before = 0;
+  for (let i = 0; i < chosenIdx; i++) before += slotItems[i].weight;
+  const mid = before + slotItems[chosenIdx].weight / 2;
+  const targetOffset = mid * unit - canvas.height / 2;
+
+  const stripLen = total * unit;
+  const startOffset = slotOffset;
+  const finalOffset = startOffset + rounds * stripLen + (targetOffset - (startOffset % stripLen));
+
+  const duration = 1; // instant
+  const startTime = performance.now();
+
+  function animate(now) {
+    const t = Math.min(1, (now - startTime) / duration);
+    const ease = 1 - Math.pow(1 - t, 2.5);
+    slotOffset = startOffset + (finalOffset - startOffset) * ease;
+    drawSlot();
+    if (t < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      // Wait the random delay then fully stop
+      setTimeout(() => {
+        // Chance to randomly jump up or down after stop
+        if (Math.random() < 0.45) {
+          const direction = Math.random() < 0.5 ? 1 : -1;
+          const jump = (30 + Math.random() * 80) * direction;
+          slotOffset += jump;
+          drawSlot();
+        }
+        slotSpinning = false;
+        if (idleSpinId) { cancelAnimationFrame(idleSpinId); idleSpinId = null; }
+        if (btn) { btn.disabled = false; btn.style.background = "#8e44ad"; btn.textContent = "決定處罰"; }
+        const stopped = getStoppedItem();
+        const resultEl = document.getElementById("punish-wheel-result");
+        if (resultEl && stopped) resultEl.textContent = stopped.label;
+      }, delayMs);
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+function updateSpeedLabel() {
+  const v = document.getElementById("speedSlider")?.value || 20;
+  const el = document.getElementById("speedLabel");
+  if (el) el.textContent = v;
+}
+function restartSpin() {
+  if (idleSpinId) cancelAnimationFrame(idleSpinId);
+  slotSpinning = false;
+  slotItems = buildSlotItems();
+  slotOffset = 0;
+  const btn = document.getElementById("spinBtn");
+  if (btn) { btn.disabled = false; btn.style.background = "#8e44ad"; btn.textContent = "決定處罰"; }
+  startIdleSpin();
+}
+function openPunishWheel() {
+  const m = document.getElementById("punish-modal");
+  if (m) m.style.display = "flex";
+  slotItems = buildSlotItems();
+  slotOffset = 0;
+  setTimeout(() => {
+    drawSlot();
+    // auto start continuous spin until decide is pressed
+    startIdleSpin();
+  }, 30);
+}
+
+let idleSpinId = null;
+function startIdleSpin() {
+  if (idleSpinId) cancelAnimationFrame(idleSpinId);
+  function loop() {
+    if (!slotSpinning) {
+      slotOffset += parseInt(document.getElementById("speedSlider")?.value || 20);
+      drawSlot();
+    }
+    idleSpinId = requestAnimationFrame(loop);
+  }
+  idleSpinId = requestAnimationFrame(loop);
+}
+function closePunishWheel() {
+  const m = document.getElementById("punish-modal");
+  if (m) m.style.display = "none";
+}
+</script>
+
 </body>
 </html>

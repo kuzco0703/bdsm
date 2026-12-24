@@ -162,7 +162,17 @@ button.ctrl:disabled { background: #333; color: #666; cursor: not-allowed; }
     </div>
   </div>
 
-  <div class="card">
+  
+<div id="wheel-section" style="margin: 20px 0; padding: 16px; background: #1a1a1a; border-radius: 12px; border: 1px solid #333;">
+  <div style="font-weight: bold; margin-bottom: 12px; color: #e74c3c;">隨機虐打轉盤</div>
+  <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+    <button onclick="spinWheel()" style="background: #e74c3c; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 1em; cursor: pointer;">轉動</button>
+    <div id="wheel-result" style="font-size: 1.1em; min-height: 1.5em; color: #f1c40f;"></div>
+  </div>
+  <div style="margin-top: 8px; font-size: 0.85em; color: #888;">適合蒙眼階段使用，製造無法預期的恐懼</div>
+</div>
+
+<div class="card">
     <div class="stage-title" id="stageTitle"></div>
     <div id="content"></div>
   </div>
@@ -187,6 +197,16 @@ const steps = [
   },
   {
     "stage": "00–08 開場身體檢查",
+    "text": "報告主人，奴隸明白標準動作。",
+    "note": "記住標準動作：雙腳跪下、翹高屁股、雙手掰開屁眼。"
+  },
+  {
+    "stage": "00–08 開場身體檢查",
+    "text": "（立刻脫光並完成標準動作）報告主人，奴隸已全裸並完成標準動作。",
+    "note": "盡快完成。時間是否合格由主人判斷，奴隸不需要知道標準。"
+  },
+  {
+    "stage": "00–08 開場身體檢查",
     "text": "報告主人，已拉開。請主人任意玩弄奴隸的陰莖和睪丸。",
     "note": "拉開後站好不躲，讓主人玩弄。"
   },
@@ -204,16 +224,6 @@ const steps = [
     "stage": "08–25 認主",
     "text": "（雙膝跪好 姿勢）",
     "note": "不合格打屁股。"
-  },
-  {
-    "stage": "標準動作",
-    "text": "（立即雙腳跪下，翹高屁股，雙手掰開展現屁眼）報告主人，奴隸毫無保留地展現，請主人使用。",
-    "note": "聽到「標準動作」必須立刻執行：雙膝跪、屁股高翹、雙手掰開屁眼。要快、要開、要表達毫無保留的遵從。"
-  },
-  {
-    "stage": "標準動作",
-    "text": "謝謝主人拍打，奴隸知道主人準備好了。",
-    "note": "標準動作後主人會拍打左右屁股各五下。要謝謝並準備接下來的指令。"
   },
   {
     "stage": "玩法：雙手抱腳",
@@ -249,11 +259,6 @@ const steps = [
     "stage": "玩法：雙手抱腳（強化羞辱）",
     "text": "我的屁眼和陰莖正在毫無保留地獻給主人。",
     "note": "連續說三次。說錯會被打後重來。"
-  },
-  {
-    "stage": "標準動作",
-    "text": "報告主人，奴隸維持掰開，毫無保留。",
-    "note": "被要求維持時保持姿势。縮了或塌了會被罰後重做。"
   },
   {
     "stage": "08–25 認主",
@@ -316,79 +321,64 @@ const steps = [
     "note": "太順重說再打屁股。"
   },
   {
-    "stage": "25–40 蒙眼",
-    "text": "（等「手」才背手）",
-    "note": "自己先動打巴掌。"
+    "stage": "25–40 蒙眼隨機虐待",
+    "text": "報告主人，奴隸恐懼，不知道下一處會被怎麼虐待。",
+    "note": "蒙眼後要表現出對未知打擊的恐懼。"
   },
   {
-    "stage": "25–40 蒙眼",
-    "text": "報告主人，奴隸明白。",
-    "note": "只能自稱奴隸的。"
+    "stage": "25–40 蒙眼隨機虐待",
+    "text": "謝謝主人！",
+    "note": "被突然重打時要立刻謝謝，即使不知道打在哪。"
   },
   {
-    "stage": "25–40 蒙眼",
-    "text": "報告主人，正在檢查奴隸的胸口。",
-    "note": "太慢打巴掌。"
+    "stage": "25–40 蒙眼隨機虐待",
+    "text": "謝謝主人管教！",
+    "note": "部位被無預警切換時保持反應。"
   },
   {
-    "stage": "25–40 蒙眼",
-    "text": "（跟上換）",
-    "note": "沒跟上打屁股。"
+    "stage": "25–40 蒙眼隨機虐待",
+    "text": "啊……謝謝主人。",
+    "note": "被先輕後重時的反應。"
   },
   {
-    "stage": "25–40 蒙眼",
-    "text": "報告主人，是奴隸骯髒下賤的陰莖。",
-    "note": "限時。不合格打陰莖。"
+    "stage": "25–40 蒙眼隨機虐待",
+    "text": "報告主人，奴隸不知道下一處。",
+    "note": "主動說出無法預期。"
   },
   {
-    "stage": "25–40 蒙眼",
-    "text": "報告主人，硬了，是不知羞恥的反應。",
-    "note": "要更下賤。"
+    "stage": "25–40 蒙眼隨機虐待",
+    "text": "報告主人，奴隸很怕，完全無法預期下一處會被虐待。",
+    "note": "被要求時承認恐懼與不確定感。"
   },
   {
-    "stage": "25–40 蒙眼",
-    "text": "報告主人，主人的玩具。",
-    "note": "念字。不夠大聲重念。"
-  },
-  {
-    "stage": "25–40 蒙眼",
-    "text": "謝謝主人使用奴隸的陰莖。",
-    "note": "突然鬆手要停。移動打陰莖。"
-  },
-  {
-    "stage": "25–40 蒙眼",
-    "text": "奴隸不配有任何反應。求主人允許。",
-    "note": "格式完整。不夠卑微打陰囊。"
-  },
-  {
-    "stage": "25–40 蒙眼",
-    "text": "報告主人，第1次……",
-    "note": "肛塞掉落抽插報數。"
-  },
-  {
-    "stage": "40–70 上鎖踩屌",
-    "text": "謝謝主人鎖住奴隸。",
-    "note": "上鎖前拉包皮。不合格打陰莖。"
-  },
-  {
-    "stage": "40–70 上鎖踩屌",
+    "stage": "40–70 先踩後鎖",
     "text": "請主人踩奴隸下賤的陰莖。",
-    "note": "不夠下賤重說。"
+    "note": "未上鎖狀態。可腳掌碾、腳趾夾。"
   },
   {
-    "stage": "40–70 上鎖踩屌",
-    "text": "報告主人，被踩著，現在是硬的。",
-    "note": "詳細報告。"
+    "stage": "40–70 先踩後鎖",
+    "text": "報告主人，被踩著，現在是硬的／軟的。",
+    "note": "詳細報告。可忽重忽輕。"
   },
   {
-    "stage": "40–70 上鎖踩屌",
+    "stage": "40–70 先踩後鎖",
     "text": "報告主人，還硬著，謝謝主人踩。",
-    "note": "聲音太小再謝。"
+    "note": "持續玩弄。"
   },
   {
-    "stage": "40–70 上鎖踩屌",
-    "text": "謝謝主人教訓……請主人繼續踩。",
-    "note": "突然壓後這樣謝。"
+    "stage": "40–70 先踩後鎖",
+    "text": "謝謝主人教訓，請主人繼續踩或決定。",
+    "note": "測試極限。"
+  },
+  {
+    "stage": "40–70 先踩後鎖",
+    "text": "謝謝主人認為奴隸的屌沒用，請主人鎖住。",
+    "note": "踩完後判定沒用，才上貞操鎖。"
+  },
+  {
+    "stage": "40–70 先踩後鎖",
+    "text": "報告主人，奴隸的陰莖已被鎖住，完全沒用。",
+    "note": "上鎖後可繼續踩鎖或陰囊。"
   },
   {
     "stage": "室外調教",
@@ -434,6 +424,21 @@ const steps = [
     "stage": "室外調教",
     "text": "（若掉了接受抽插）",
     "note": "點數×5。"
+  },
+  {
+    "stage": "開鎖環節",
+    "text": "謝謝主人開鎖。",
+    "note": "可在口交或後庭前進行。"
+  },
+  {
+    "stage": "開鎖環節",
+    "text": "報告主人，鎖已開，陰莖已露出。",
+    "note": "開鎖後檢查狀態。"
+  },
+  {
+    "stage": "開鎖環節",
+    "text": "報告主人，現在是……",
+    "note": "根據狀態決定後續羞辱或使用。"
   },
   {
     "stage": "70–95 混合體罰",
@@ -785,6 +790,20 @@ document.addEventListener("keydown", (e) => {
 });
 
 render();
+
+const abuseMethods = ["重打", "用力捏", "拉扯", "拍打", "輕抽後重打", "手指戳", "掌摑", "用皮帶抽", "用熱熔膠條打", "突然抓握"];
+const abuseParts = ["左臀", "右臀", "陰莖", "龜頭", "睪丸", "左乳頭", "右乳頭", "大腿內側", "後庭口", "臉頰", "陰囊"];
+
+function spinWheel() {
+  const method = abuseMethods[Math.floor(Math.random() * abuseMethods.length)];
+  const part = abuseParts[Math.floor(Math.random() * abuseParts.length)];
+  const result = document.getElementById("wheel-result");
+  result.textContent = "→ " + method + " " + part;
+  result.style.animation = "none";
+  result.offsetHeight;
+  result.style.animation = "flash 0.3s";
+}
+
 </script>
 </body>
 </html>
