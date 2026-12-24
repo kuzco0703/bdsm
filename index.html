@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>調教互動提示卡選擇</title>
+<style>
+:root {
+  --bg: #0a0a0a;
+  --card: #161616;
+  --accent: #e74c3c;
+  --slave: #3498db;
+  --text: #f5f5f5;
+  --muted: #999;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.container {
+  max-width: 480px;
+  width: 100%;
+  text-align: center;
+}
+h1 {
+  font-size: 1.8em;
+  margin-bottom: 8px;
+  color: #fff;
+}
+.subtitle {
+  color: var(--muted);
+  margin-bottom: 40px;
+  font-size: 0.95em;
+}
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.choice {
+  display: block;
+  background: var(--card);
+  border: 2px solid #333;
+  border-radius: 16px;
+  padding: 28px 20px;
+  text-decoration: none;
+  color: var(--text);
+  transition: all 0.2s;
+}
+.choice:hover {
+  transform: translateY(-2px);
+  border-color: #555;
+}
+.choice.master {
+  border-color: var(--accent);
+}
+.choice.master:hover {
+  background: #2a1515;
+  box-shadow: 0 8px 24px rgba(231, 76, 60, 0.2);
+}
+.choice.slave {
+  border-color: var(--slave);
+}
+.choice.slave:hover {
+  background: #15202a;
+  box-shadow: 0 8px 24px rgba(52, 152, 219, 0.2);
+}
+.choice h2 {
+  margin: 0 0 8px 0;
+  font-size: 1.4em;
+}
+.choice.master h2 { color: var(--accent); }
+.choice.slave h2 { color: var(--slave); }
+.choice p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9em;
+}
+.footer {
+  margin-top: 40px;
+  color: #555;
+  font-size: 0.8em;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>調教互動提示卡</h1>
+  <div class="subtitle">請選擇身份進入對應提示卡</div>
+  
+  <div class="choices">
+    <a href="master.html" class="choice master">
+      <h2>主人</h2>
+      <p>冷酷指令、動作提示、奴隸應有反應、處罰提醒</p>
+    </a>
+    
+    <a href="slave.html" class="choice slave">
+      <h2>奴隸</h2>
+      <p>應說的話、姿勢要求、報告格式、注意事項</p>
+    </a>
+  </div>
+  
+  <div class="footer">
+    全中文・一步一步・支援全螢幕
+  </div>
+</div>
+</body>
+</html>

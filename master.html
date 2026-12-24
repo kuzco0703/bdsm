@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>主人互動提示卡</title>
+<style>
+:root {
+  --bg: #0a0a0a;
+  --card: #161616;
+  --accent: #e74c3c;
+  --accent-dark: #c0392b;
+  --text: #f5f5f5;
+  --muted: #999;
+  --slave: #5dade2;
+  --border: #2a2a2a;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: "Microsoft JhengHei", "PingFang TC", "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: #111;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.top-bar h1 {
+  margin: 0;
+  font-size: 1.15em;
+  color: var(--accent);
+  font-weight: 600;
+}
+.fullscreen-btn {
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 0.9em;
+  cursor: pointer;
+}
+.container {
+  flex: 1;
+  padding: 16px 16px 100px;
+  max-width: 800px;
+  margin: 0 auto;
+  width: 100%;
+}
+.progress-wrap {
+  margin-bottom: 16px;
+}
+.progress {
+  background: #222;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.progress-bar {
+  background: linear-gradient(90deg, var(--accent), #ff6b5a);
+  height: 100%;
+  width: 0%;
+  transition: width 0.25s ease;
+}
+.step-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9em;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  min-height: 360px;
+}
+.stage-title {
+  color: var(--accent);
+  font-size: 1.25em;
+  font-weight: 600;
+  margin: 0 0 8px 0;
+}
+.section { margin: 16px 0; }
+.section-title {
+  color: var(--muted);
+  font-size: 0.8em;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.master-text {
+  background: #2c1515;
+  border-left: 4px solid var(--accent);
+  padding: 14px 16px;
+  border-radius: 0 10px 10px 0;
+  font-size: 1.1em;
+  line-height: 1.65;
+}
+.slave-text {
+  background: #15202a;
+  border-left: 4px solid var(--slave);
+  padding: 14px 16px;
+  border-radius: 0 10px 10px 0;
+  font-size: 1.05em;
+  line-height: 1.65;
+  color: #d6eaf8;
+}
+.note {
+  background: #1f1f1f;
+  padding: 12px 14px;
+  border-radius: 10px;
+  color: #ccc;
+  font-size: 0.95em;
+  margin-top: 12px;
+  line-height: 1.5;
+}
+.controls {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #111;
+  border-top: 1px solid var(--border);
+  padding: 12px 16px;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  z-index: 10;
+}
+button.ctrl {
+  flex: 1;
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 16px;
+  border-radius: 12px;
+  font-size: 1.05em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+button.ctrl:hover { background: var(--accent-dark); }
+button.ctrl:disabled { background: #333; color: #666; cursor: not-allowed; }
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <h1>主人互動提示卡</h1>
+  <button class="fullscreen-btn" id="fsBtn" onclick="toggleFullscreen()">全螢幕</button>
+</div>
+
+<div class="container">
+  <div class="progress-wrap">
+    <div class="progress"><div class="progress-bar" id="progress"></div></div>
+    <div class="step-info">
+      <span id="stepNum"></span>
+      <span id="stageLabel"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="stage-title" id="stageTitle"></div>
+    <div id="content"></div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="ctrl" id="prev" onclick="prevStep()">← 上一步</button>
+  <button class="ctrl" id="next" onclick="nextStep()">下一步 →</button>
+</div>
+
+<script>
+const steps = [
+  {
+    "stage": "00–08 開場身體檢查",
+    "master": "坐直。我問一句你答一句。清醒？沒喝酒？沒吃藥？有沒有不適？",
+    "slave": "報告主人，奴隸清醒，沒喝酒沒吃藥，沒有不適。",
+    "note": "多餘說話就輕打巴掌後重說。"
+  },
+  {
+    "stage": "00–08 開場身體檢查",
+    "master": "從現在起記住：在主人面前，奴隸不配穿衣服。除非我允許，否則保持全裸。你是我的物品，我可以任意碰觸玩弄你的身體。",
+    "slave": "報告主人，奴隸明白，不配穿衣服，身體是主人的物品，供主人任意玩弄。",
+    "note": "開場就強調所有權與全裸。"
+  },
+  {
+    "stage": "00–08 開場身體檢查",
+    "master": "站好，自己把包皮拉開。我要拉著玩一下你的陰莖和睪丸。",
+    "slave": "報告主人，已拉開。請主人任意玩弄奴隸的陰莖和睪丸。",
+    "note": "可拉包皮、揉捏、輕彈。故意玩弄到有反應再羞辱。"
+  },
+  {
+    "stage": "00–08 開場身體檢查",
+    "master": "轉過去，自己掰開屁股。我要慢慢沿著屁眼周圍繞圈看，還會用手指在洞口比劃。這是我的洞。",
+    "slave": "報告主人，已掰開。後庭是主人的，請主人慢慢觀察、任意玩弄。",
+    "note": "花時間繞圈觀察 + 假動作進入。不准縮。"
+  },
+  {
+    "stage": "00–08 開場身體檢查",
+    "master": "看完了。全身都是供我玩弄的下賤物品。自己完整說一遍你配不配。",
+    "slave": "報告主人，奴隸全身下賤，是主人的物品，不配有尊嚴，請主人隨意玩弄使用。",
+    "note": "總結羞辱。不夠完整就罰後重說。"
+  },
+  {
+    "stage": "08–25 認主",
+    "master": "雙膝跪好。從現在起沒有拒絕的權利。",
+    "slave": "（調整姿勢）",
+    "note": "姿勢不合格打屁股。"
+  },
+  {
+    "stage": "標準動作",
+    "master": "標準動作。",
+    "slave": "（立即雙腳跪下，翹高屁股，雙手掰開展現屁眼）報告主人，奴隸毫無保留地展現，請主人使用。",
+    "note": "主人可隨時下達「標準動作」。奴隸必須立刻：雙膝跪下、屁股高翹、雙手用力掰開屁眼。動作慢或不夠開就罰後重做。表達完全遵從、毫無保留。 完成後主人會拍打左右屁股各五下，代表準備好了。"
+  },
+  {
+    "stage": "標準動作",
+    "master": "（標準動作完成後）拍打左臀五下、右臀五下。這代表我準備好了。",
+    "slave": "謝謝主人拍打，奴隸知道主人準備好了。",
+    "note": "左右各五下作為開始信號。奴隸要數或謝謝。"
+  },
+  {
+    "stage": "玩法：雙手抱腳",
+    "master": "雙手抱腳。把屁股和屌都露出來給我玩弄。",
+    "slave": "（雙手抱住腳，腿張開，露出屁股與陰莖）報告主人，奴隸已露出，請主人任意玩弄。",
+    "note": "新姿勢：雙手抱腳、腿盡量張開或抬高，完全露出屁股與屌。第一次姿勢不夠標準就打屁股後重做。"
+  },
+  {
+    "stage": "玩法：雙手抱腳",
+    "master": "維持這個姿勢。我要拉包皮、玩弄陰莖睪丸，還要看你的屁眼。",
+    "slave": "報告主人，奴隸維持抱腳，身體是主人的，請主人玩弄。",
+    "note": "可任意拉、揉、打、觀察。中途手鬆開或腿放下就罰後重來。"
+  },
+  {
+    "stage": "玩法：雙手抱腳",
+    "master": "自己說，現在這副樣子有多下賤。",
+    "slave": "報告主人，奴隸雙手抱腳露出下賤的屁股和屌，請主人隨意羞辱玩弄。",
+    "note": "要求用下賤語言描述當前姿勢。不夠就罰。"
+  },
+  {
+    "stage": "玩法：雙手抱腳（強化羞辱）",
+    "master": "抱緊一點，把腳拉得更靠近頭。讓屁眼和陰莖完全沒有防備地敞著。",
+    "slave": "報告主人，奴隸把腳拉近頭部，屁眼和陰莖毫無防備地暴露，請主人羞辱。",
+    "note": "強調手腳靠近頭部的極端暴露。可故意用手指輕點或拍打暴露處。"
+  },
+  {
+    "stage": "玩法：雙手抱腳（強化羞辱）",
+    "master": "現在我要對著你這張完全打開的臉和下面一起說話。說，你現在像什麼？",
+    "slave": "報告主人，奴隸現在像個被打開的下賤物品，屁眼和屌都隨便主人看、隨便主人玩。",
+    "note": "因為臉和私處同時近距離暴露，羞辱感更強。要求自我形容。"
+  },
+  {
+    "stage": "玩法：雙手抱腳（強化羞辱）",
+    "master": "我數到十，你維持這個毫無防備的姿勢。中間我可以隨時玩弄或打你。",
+    "slave": "報告主人，奴隸維持暴露，請主人任意玩弄這副毫無防備的身體。",
+    "note": "計時維持 + 隨時打擾。手鬆開或姿勢塌掉就重來並加罰。"
+  },
+  {
+    "stage": "玩法：雙手抱腳（強化羞辱）",
+    "master": "用你的嘴自己說三次：『我的屁眼和陰莖正在毫無保留地獻給主人』。",
+    "slave": "我的屁眼和陰莖正在毫無保留地獻給主人。（重複三次）",
+    "note": "強制重複羞辱句。說錯或聲音太小就打暴露處後重說。"
+  },
+  {
+    "stage": "標準動作",
+    "master": "維持標準動作。我要看清楚。",
+    "slave": "報告主人，奴隸維持掰開，毫無保留。",
+    "note": "可要求維持一段時間。中途縮手或屁股塌下就打屁股後重來。 完成後主人會拍打左右屁股各五下，代表準備好了。"
+  },
+  {
+    "stage": "08–25 認主",
+    "master": "重複：從現在起直到今天結束，您是奴隸的主人。",
+    "slave": "從現在起直到今天結束，您是奴隸的主人。",
+    "note": "語氣不夠卑微打巴掌。"
+  },
+  {
+    "stage": "08–25 認主",
+    "master": "重複：身體、陰莖、後庭都只屬於主人。",
+    "slave": "身體、陰莖、後庭都只屬於主人。",
+    "note": "不合格打陰囊。"
+  },
+  {
+    "stage": "08–25 認主",
+    "master": "重複：沒有拒絕的權利，只有服從和請求的資格。",
+    "slave": "沒有拒絕的權利，只有服從和請求的資格。",
+    "note": "每次第一次都罰。"
+  },
+  {
+    "stage": "08–25 認主",
+    "master": "彎腰，屁股高高翹起。開始舔左腳大拇指。",
+    "slave": "奴隸認主，今日不敢拒絕。",
+    "note": "含住用舌頭繞圈。"
+  },
+  {
+    "stage": "08–25 認主",
+    "master": "繼續舔完十隻腳趾。",
+    "slave": "（逐一舔並報告）",
+    "note": "第一次不合格全部重舔。"
+  },
+  {
+    "stage": "08–25 認主",
+    "master": "躺下。我要在胸口寫字。",
+    "slave": "（念出）",
+    "note": "不夠大聲打陰莖。"
+  },
+  {
+    "stage": "08–25 認主",
+    "master": "腹部寫字並念出。",
+    "slave": "（念出）",
+    "note": "要更下賤。"
+  },
+  {
+    "stage": "08–25 認主",
+    "master": "大腿內側寫字並念出。",
+    "slave": "（念出）",
+    "note": "重念一次。"
+  },
+  {
+    "stage": "08–25 認主",
+    "master": "開始剃陰毛。一動不動。",
+    "slave": "謝謝主人。",
+    "note": "謝太慢打陰莖。"
+  },
+  {
+    "stage": "08–25 認主",
+    "master": "剃完陰囊與大腿根。",
+    "slave": "謝謝主人，已剃光。",
+    "note": "每區都要謝。"
+  },
+  {
+    "stage": "08–25 認主",
+    "master": "翻過身。我打屁股十下，自己報數。",
+    "slave": "第1下，謝謝主人管教。",
+    "note": "報數猶豫加打。"
+  },
+  {
+    "stage": "08–25 認主",
+    "master": "自己掰開。套上肛塞。故意不塞緊。",
+    "slave": "報告主人，奴隸夾緊了。",
+    "note": "夾不緊打屁股。"
+  },
+  {
+    "stage": "08–25 認主",
+    "master": "故意弄掉肛塞。用嘴撿起來。",
+    "slave": "（用嘴撿）",
+    "note": "表情不對打巴掌。"
+  },
+  {
+    "stage": "08–25 認主",
+    "master": "擲骰子。執行抽插處罰。",
+    "slave": "報告主人，第1次，謝謝主人使用奴隸的後庭。",
+    "note": "點數×5，可刺激前列腺。"
+  },
+  {
+    "stage": "08–25 認主",
+    "master": "重新塞入。最後一句自己說。",
+    "slave": "奴隸是主人的所有物……沒有拒絕的權利。",
+    "note": "太順就重說再打屁股。"
+  },
+  {
+    "stage": "25–40 蒙眼",
+    "master": "背對跪下。我說手才准背手。",
+    "slave": "（等指令）",
+    "note": "自己先動打巴掌。"
+  },
+  {
+    "stage": "25–40 蒙眼",
+    "master": "反綁＋蒙眼。只能自稱奴隸的。",
+    "slave": "報告主人，奴隸明白。",
+    "note": "聲音太小重說。"
+  },
+  {
+    "stage": "25–40 蒙眼",
+    "master": "筆桿觸乳頭。報。",
+    "slave": "報告主人，正在檢查奴隸的胸口。",
+    "note": "太慢打巴掌。"
+  },
+  {
+    "stage": "25–40 蒙眼",
+    "master": "快速連碰。喊換！",
+    "slave": "（跟上）",
+    "note": "沒跟上打屁股。"
+  },
+  {
+    "stage": "25–40 蒙眼",
+    "master": "這是什麼？限兩秒。",
+    "slave": "報告主人，是奴隸骯髒下賤的陰莖。",
+    "note": "不合格打陰莖。"
+  },
+  {
+    "stage": "25–40 蒙眼",
+    "master": "現在硬了嗎？自己說為什麼。",
+    "slave": "報告主人，硬了，是不知羞恥的反應。",
+    "note": "要更下賤。"
+  },
+  {
+    "stage": "25–40 蒙眼",
+    "master": "寫字在大腿內側。念出來。",
+    "slave": "報告主人，主人的玩具。",
+    "note": "不夠大聲重念。"
+  },
+  {
+    "stage": "25–40 蒙眼",
+    "master": "握住陰莖拉。突然鬆手要停。",
+    "slave": "謝謝主人使用奴隸的陰莖。",
+    "note": "移動就打陰莖。"
+  },
+  {
+    "stage": "25–40 蒙眼",
+    "master": "刺激到邊緣。求。格式先說不配。",
+    "slave": "奴隸不配有任何反應。求主人允許。",
+    "note": "不夠卑微打陰囊。"
+  },
+  {
+    "stage": "25–40 蒙眼",
+    "master": "故意弄掉肛塞。抽插處罰。",
+    "slave": "報告主人，第1次……",
+    "note": "骰子×5。"
+  },
+  {
+    "stage": "40–70 上鎖踩屌",
+    "master": "躺下。包皮拉好。上貞操鎖。",
+    "slave": "謝謝主人鎖住奴隸。",
+    "note": "不合格打陰莖。"
+  },
+  {
+    "stage": "40–70 上鎖踩屌",
+    "master": "仰臥。我要踩你的屌。",
+    "slave": "請主人踩奴隸下賤的陰莖。",
+    "note": "不夠下賤重說。"
+  },
+  {
+    "stage": "40–70 上鎖踩屌",
+    "master": "腳掌碾動。感覺如何？",
+    "slave": "報告主人，被踩著，現在是硬的。",
+    "note": "詳細報告。"
+  },
+  {
+    "stage": "40–70 上鎖踩屌",
+    "master": "腳趾夾弄。還能硬嗎？",
+    "slave": "報告主人，還硬著，謝謝主人踩。",
+    "note": "聲音太小再謝。"
+  },
+  {
+    "stage": "40–70 上鎖踩屌",
+    "master": "突然用力壓一下。",
+    "slave": "謝謝主人教訓……請主人繼續踩。",
+    "note": "忽重忽輕測試。"
+  },
+  {
+    "stage": "室外調教",
+    "master": "穿上肛塞或跳蛋。",
+    "slave": "（穿戴）",
+    "note": "第一次不合格打屁股。"
+  },
+  {
+    "stage": "室外調教",
+    "master": "假屌按摩棒固定在內褲裡。",
+    "slave": "（固定）",
+    "note": "要隱蔽。"
+  },
+  {
+    "stage": "室外調教",
+    "master": "外面穿上正常衣服。",
+    "slave": "報告主人，已穿好。",
+    "note": "看起來像普通人。"
+  },
+  {
+    "stage": "室外調教",
+    "master": "自己檢查有沒有露出。",
+    "slave": "報告主人，沒有露出。",
+    "note": "不徹底打陰莖。"
+  },
+  {
+    "stage": "室外調教",
+    "master": "跟著我到外面。不准說話。",
+    "slave": "（安靜跟隨）",
+    "note": "跟太近太遠都罰。"
+  },
+  {
+    "stage": "室外調教",
+    "master": "遙控跳蛋突然開啟。",
+    "slave": "（保持正常外表）",
+    "note": "測試反應。"
+  },
+  {
+    "stage": "室外調教",
+    "master": "在隱蔽處停下。報感覺。",
+    "slave": "報告主人，後庭被塞著，有反應。",
+    "note": "不夠下賤重說。"
+  },
+  {
+    "stage": "室外調教",
+    "master": "繼續走。維持正常。",
+    "slave": "（繼續）",
+    "note": "可設彎腰陷阱。"
+  },
+  {
+    "stage": "室外調教",
+    "master": "若肛塞掉了，找隱蔽處處罰。",
+    "slave": "（接受抽插）",
+    "note": "點數×5。"
+  },
+  {
+    "stage": "70–95 混合體罰",
+    "master": "趴好，屁股高抬，露出睪丸陰莖。",
+    "slave": "報告主人，準備好了。",
+    "note": "姿勢不合格先打。"
+  },
+  {
+    "stage": "70–95 混合體罰",
+    "master": "打左臀。報。",
+    "slave": "第1下，謝謝主人管教這個不聽話的屁股！",
+    "note": "報太慢再打。"
+  },
+  {
+    "stage": "70–95 混合體罰",
+    "master": "打右臀。",
+    "slave": "第2下，謝謝……",
+    "note": "用皮帶。"
+  },
+  {
+    "stage": "70–95 混合體罰",
+    "master": "打睪丸。",
+    "slave": "第1下，謝謝主人管教奴隸下賤的睪丸！",
+    "note": "聲音太小再謝。"
+  },
+  {
+    "stage": "70–95 混合體罰",
+    "master": "打陰莖。",
+    "slave": "第1下，謝謝主人管教奴隸下賤的陰莖！",
+    "note": "謝不完整再打。"
+  },
+  {
+    "stage": "70–95 混合體罰",
+    "master": "快速交替。喊換！",
+    "slave": "（跟上）",
+    "note": "沒跟上加罰。"
+  },
+  {
+    "stage": "70–95 混合體罰",
+    "master": "懸空後突然改打。",
+    "slave": "（正確報部位）",
+    "note": "報錯打陰莖。"
+  },
+  {
+    "stage": "70–95 混合體罰",
+    "master": "改成先謝再報數。",
+    "slave": "謝謝主人……第1下。",
+    "note": "沒跟上失敗。"
+  },
+  {
+    "stage": "70–95 混合體罰",
+    "master": "問現在硬了嗎？",
+    "slave": "報告主人，硬了，是不知羞恥的反應。",
+    "note": "太制式重說。"
+  },
+  {
+    "stage": "70–95 混合體罰",
+    "master": "問總共謝了幾次？加碼打。",
+    "slave": "報告主人，共N次……",
+    "note": "不夠下賤重說。"
+  },
+  {
+    "stage": "70–95 混合體罰",
+    "master": "最後一輪三處各打。",
+    "slave": "（輪流報數）",
+    "note": "有猶豫加打。"
+  },
+  {
+    "stage": "95–115 口交後庭",
+    "master": "四足跪好。",
+    "slave": "（跪好）",
+    "note": "背不夠平打屁股。"
+  },
+  {
+    "stage": "95–115 口交後庭",
+    "master": "跪下張開嘴。故意深喉打臉。",
+    "slave": "請主人使用奴隸下賤的嘴。",
+    "note": "太順重說。"
+  },
+  {
+    "stage": "95–115 口交後庭",
+    "master": "含住用舌頭繞圈。",
+    "slave": "（配合）",
+    "note": "逐步加深。"
+  },
+  {
+    "stage": "95–115 口交後庭",
+    "master": "突然深入。看著我。",
+    "slave": "（看著）",
+    "note": "打臉頰。"
+  },
+  {
+    "stage": "95–115 口交後庭",
+    "master": "牙齒碰到加重打臉。",
+    "slave": "（重來）",
+    "note": "只靠主人動。"
+  },
+  {
+    "stage": "95–115 口交後庭",
+    "master": "抽出改舔陰囊。",
+    "slave": "報告主人，正在舔主人的陰囊。",
+    "note": "不夠用力重舔。"
+  },
+  {
+    "stage": "95–115 口交後庭",
+    "master": "最後深入。含住檢查。",
+    "slave": "謝謝主人賞賜，全部吞下了。",
+    "note": "太快重說感想。"
+  },
+  {
+    "stage": "95–115 口交後庭",
+    "master": "自己掰開。抽插。求饒。",
+    "slave": "奴隸不配射精。求主人允許。",
+    "note": "不夠卑微打陰莖。"
+  },
+  {
+    "stage": "95–115 口交後庭",
+    "master": "射。看著我。",
+    "slave": "報告主人，奴隸射了。",
+    "note": "允許後報告。"
+  },
+  {
+    "stage": "95–115 口交後庭",
+    "master": "繼續。測試敏感度。",
+    "slave": "報告主人，還不夠。",
+    "note": "剛射完繼續。"
+  },
+  {
+    "stage": "聖水環節",
+    "master": "起來去浴室。仰臥雙腿張開。",
+    "slave": "報告主人，奴隸是主人的廁所。",
+    "note": "謝太制式重說。"
+  },
+  {
+    "stage": "聖水環節",
+    "master": "從胸口開始淋。冷不冷？",
+    "slave": "報告主人，有點涼，覺得很下賤。",
+    "note": "詳細說位置。"
+  },
+  {
+    "stage": "聖水環節",
+    "master": "淋到鎖和陰囊。",
+    "slave": "謝謝主人淋奴隸的下賤處。",
+    "note": "聲音太小再謝。"
+  },
+  {
+    "stage": "聖水環節",
+    "master": "用腳踩開。感覺如何？",
+    "slave": "報告主人，被腳踩著聖水，覺得很下賤。",
+    "note": "下賤描述。"
+  },
+  {
+    "stage": "聖水環節",
+    "master": "少量入嘴。含住。",
+    "slave": "（含住）",
+    "note": "沒說吞不准吞。"
+  },
+  {
+    "stage": "聖水環節",
+    "master": "吞。張嘴檢查。",
+    "slave": "謝謝主人賞賜，全部吞下了。",
+    "note": "不夠乾淨再含。"
+  },
+  {
+    "stage": "聖水環節",
+    "master": "自己擦乾淨。",
+    "slave": "奴隸清理完畢。",
+    "note": "不乾淨加罰重擦。"
+  },
+  {
+    "stage": "隨時指令：硬度控制＋干擾",
+    "master": "現在把陰莖硬起來。限時。",
+    "slave": "報告主人，奴隸正在努力讓陰莖硬起來。",
+    "note": "可故意干擾（突然說話、輕觸敏感處、改變節奏、命令其他動作）讓其無法硬。硬不起來就用熱熔膠條打屌處罰後重試。"
+  },
+  {
+    "stage": "隨時指令：硬度控制＋干擾",
+    "master": "還不硬？是不是不行？",
+    "slave": "報告主人，奴隸努力了還是不夠硬，請主人用熱熔膠條管教。",
+    "note": "故意干擾成功後，用熱熔膠條打陰莖數下，再要求重試。第一次失敗必罰。"
+  },
+  {
+    "stage": "打屌工具",
+    "master": "把陰莖抬起來。現在用熱熔膠條打。",
+    "slave": "謝謝主人用熱熔膠條管教奴隸下賤的陰莖。",
+    "note": "打屌可用熱熔膠條（輕至中力度）。可與要求硬起來的干擾處罰結合使用。"
+  },
+  {
+    "stage": "隨時指令：硬度控制",
+    "master": "現在把陰莖硬起來。限時，我數到三。",
+    "slave": "報告主人，奴隸正在努力讓陰莖硬起來。",
+    "note": "第一次不夠硬就輕打陰莖後重試。可配合言語羞辱或輕觸刺激。受不了說安全詞。"
+  },
+  {
+    "stage": "隨時指令：硬度控制",
+    "master": "現在不准硬。立刻軟下來。",
+    "slave": "報告主人，奴隸正在控制，不讓陰莖硬。",
+    "note": "硬了就罰陰莖或陰囊。可故意刺激後要求軟下來，測試極限。第一次失敗必罰。"
+  },
+  {
+    "stage": "隨時指令：硬度控制",
+    "master": "保持現在的狀態。硬著就繼續硬，軟著就保持軟。不准擅自改變。",
+    "slave": "報告主人，奴隸維持現狀，請主人檢查。",
+    "note": "中途改變狀態就處罰。可隨時中斷檢查。"
+  },
+  {
+    "stage": "羞辱評價",
+    "master": "看看你這根下賤的東西。硬成這樣，真是不知羞恥。自己說，你這根陰莖配不配被主人踩、被主人打？",
+    "slave": "報告主人，奴隸的陰莖下賤又不知羞恥，不配被主人使用，請主人隨意管教。",
+    "note": "第一次回答不夠下賤就輕打陰莖後重說。可指著身體各部位逐一羞辱。"
+  },
+  {
+    "stage": "羞辱評價",
+    "master": "你的後庭張成這樣，一看就知道是被用過的。夾緊給我看。還能夾得住嗎？還是已經鬆了？",
+    "slave": "報告主人，奴隸的後庭已經被主人用過，是下賤的洞，請主人繼續使用。",
+    "note": "可配合掰開檢查。回答太制式就打屁股後重說。"
+  },
+  {
+    "stage": "羞辱評價",
+    "master": "全身都被剃光了，陰毛都不配留。現在這副樣子，像不像主人的玩具？自己評價一下。",
+    "slave": "報告主人，奴隸不配有毛，現在是主人的玩具，身體隨便主人使用。",
+    "note": "要求奴隸用更卑微的語言自我評價。不夠下賤就加罰。"
+  },
+  {
+    "stage": "羞辱評價",
+    "master": "剛才被踩、被打、被淋的時候，你是什麼感覺？是爽還是覺得自己很下賤？老實說。",
+    "slave": "報告主人，奴隸覺得自己很下賤，被主人這樣對待是應該的，謝謝主人。",
+    "note": "可針對任何剛發生的反應進行羞辱評價。第一次不夠誠實或下賤就重說並處罰。"
+  },
+  {
+    "stage": "遊戲：姿勢耐力",
+    "master": "維持這個姿勢。我數到三十，動了就罰。",
+    "slave": "報告主人，奴隸維持姿勢。",
+    "note": "可選跪姿、趴姿、掰開等。中途故意說話干擾。動了就打對應部位。"
+  },
+  {
+    "stage": "遊戲：姿勢耐力",
+    "master": "時間到。自己報告有沒有動。",
+    "slave": "報告主人，奴隸沒有動／動了請主人罰。",
+    "note": "承認動了就加罰。可重複多輪。"
+  },
+  {
+    "stage": "遊戲：口頭羞辱",
+    "master": "用三句話形容你自己有多下賤。我覺得不夠就重來。",
+    "slave": "報告主人，奴隸……（自編三句）",
+    "note": "不夠下賤或太短就罰後重說。可指定必須包含陰莖、後庭等詞。"
+  },
+  {
+    "stage": "遊戲：口頭羞辱",
+    "master": "現在用更下賤的方式再講一次。",
+    "slave": "（重講）",
+    "note": "故意提高標準。"
+  },
+  {
+    "stage": "遊戲：邊緣控制",
+    "master": "我刺激你到快射。不准射，射了就重罰。",
+    "slave": "報告主人，奴隸快到了，請求主人允許或停止。",
+    "note": "可反覆邊緣。射了就用熱熔膠條打屌＋抽插。"
+  },
+  {
+    "stage": "遊戲：邊緣控制",
+    "master": "現在停。自己說離射還有多近。",
+    "slave": "報告主人，奴隸非常接近，請主人決定。",
+    "note": "描述要詳細下賤。"
+  },
+  {
+    "stage": "遊戲：室外隱藏",
+    "master": "在外面走的時候，我遙控跳蛋。你要保持正常臉。",
+    "slave": "（保持正常）",
+    "note": "突然開高檔。表情失控就回室內加罰。"
+  },
+  {
+    "stage": "遊戲：室外隱藏",
+    "master": "現在彎腰撿東西。讓我看你夾得住嗎。",
+    "slave": "（彎腰）",
+    "note": "設陷阱。掉了就找隱蔽處抽插。"
+  },
+  {
+    "stage": "轉回室內調教",
+    "master": "回來了。在主人面前，奴隸不配穿衣服。立刻把所有衣服脫光，全裸站好。",
+    "slave": "報告主人，奴隸不配穿衣服，已全裸，請主人繼續調教。",
+    "note": "強調在主人面前不配穿衣服。脫得慢就罰。可同時羞辱並檢查穿戴道具。"
+  },
+  {
+    "stage": "轉回室內調教",
+    "master": "回來了。在主人面前，奴隸不配穿衣服。立刻把所有衣服脫光，全裸站好。",
+    "slave": "報告主人，奴隸不配穿衣服，已全裸，請主人繼續調教。",
+    "note": "強調在主人面前不配穿衣服。脫得慢就罰。可同時羞辱並檢查穿戴道具。"
+  },
+  {
+    "stage": "遊戲：計數記憶",
+    "master": "我打一下你報一下，但要倒著數。錯了重來。",
+    "slave": "（倒數報數）",
+    "note": "打屁股或打屌時使用。錯誤加罰。"
+  },
+  {
+    "stage": "遊戲：計數記憶",
+    "master": "剛才總共幾下？再說一次你最下賤的地方。",
+    "slave": "報告主人，共X下。奴隸最下賤的是……",
+    "note": "答錯就再打一輪。"
+  },
+  {
+    "stage": "遊戲：干擾硬度",
+    "master": "硬起來。但我會一直跟你說話干擾你。",
+    "slave": "報告主人，奴隸在努力。",
+    "note": "持續語音干擾、命令其他小動作。失敗用熱熔膠條打屌。"
+  },
+  {
+    "stage": "遊戲：干擾硬度",
+    "master": "還是不行？承認你不行。",
+    "slave": "報告主人，奴隸不行，請主人用熱熔膠條管教。",
+    "note": "承認後執行處罰再重試。"
+  },
+  {
+    "stage": "遊戲：自評",
+    "master": "現在自己打自己屁股五下，邊打邊說為什麼該打。",
+    "slave": "（自打並說明）",
+    "note": "力度不夠或理由不夠下賤就主人接手加打。"
+  },
+  {
+    "stage": "遊戲：自評",
+    "master": "再自己打陰莖三下。說你配不配硬。",
+    "slave": "（自打）報告主人，奴隸不配硬。",
+    "note": "可作為硬度控制失敗的延伸處罰。"
+  },
+  {
+    "stage": "遊戲：結束前測試",
+    "master": "最後測試。現在立刻硬起來，然後維持軟不下來以外的任何狀態我都算你失敗。",
+    "slave": "（嘗試）",
+    "note": "高難度陷阱。失敗就用熱熔膠條收尾處罰。"
+  },
+  {
+    "stage": "115–120 結束",
+    "master": "全部解開。自己檢查不適。",
+    "slave": "（詳細報告）",
+    "note": "語氣轉柔。"
+  },
+  {
+    "stage": "115–120 結束",
+    "master": "清清理。用名字叫你。",
+    "slave": "（接受清潔與照顧）",
+    "note": "給予溫水點心擁抱。"
+  },
+  {
+    "stage": "115–120 結束",
+    "master": "今天哪一段最深？老實說。",
+    "slave": "（誠實回答）",
+    "note": "雙方回饋。"
+  }
+];
+
+let current = 0;
+
+function render() {
+  const step = steps[current];
+  document.getElementById("stepNum").textContent = `步驟 ${current + 1} / ${steps.length}`;
+  document.getElementById("stageLabel").textContent = step.stage;
+  document.getElementById("stageTitle").textContent = step.stage;
+  document.getElementById("content").innerHTML = `
+    <div class="section">
+      <div class="section-title">主人該說／做</div>
+      <div class="master-text">${step.master}</div>
+    </div>
+    <div class="section">
+      <div class="section-title">奴隸應有的反應</div>
+      <div class="slave-text">${step.slave}</div>
+    </div>
+    <div class="note">${step.note}</div>
+  `;
+  document.getElementById("progress").style.width = ((current + 1) / steps.length * 100) + "%";
+  document.getElementById("prev").disabled = current === 0;
+  document.getElementById("next").disabled = current === steps.length - 1;
+}
+
+function nextStep() { if (current < steps.length - 1) { current++; render(); } }
+function prevStep() { if (current > 0) { current--; render(); } }
+
+function toggleFullscreen() {
+  const elem = document.documentElement;
+  if (!document.fullscreenElement) {
+    elem.requestFullscreen?.() || elem.webkitRequestFullscreen?.();
+    document.getElementById("fsBtn").textContent = "退出全螢幕";
+  } else {
+    document.exitFullscreen?.() || document.webkitExitFullscreen?.();
+    document.getElementById("fsBtn").textContent = "全螢幕";
+  }
+}
+
+document.addEventListener("fullscreenchange", () => {
+  document.getElementById("fsBtn").textContent = document.fullscreenElement ? "退出全螢幕" : "全螢幕";
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight") nextStep();
+  if (e.key === "ArrowLeft") prevStep();
+});
+
+render();
+</script>
+</body>
+</html>
